@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>To-Do List</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #f64f59 100%);
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 3rem 1rem 4rem;
+  }
+
+  .app {
+    width: 100%; max-width: 520px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #fff;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.3rem;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: rgba(255,255,255,0.75);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .input-row {
+    display: flex; gap: 10px; margin-bottom: 1.5rem;
+  }
+
+  .input-row input {
+    flex: 1;
+    padding: 0.85rem 1.1rem;
+    border-radius: 14px;
+    border: none;
+    font-size: 1rem;
+    background: rgba(255,255,255,0.95);
+    color: #222;
+    outline: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    transition: box-shadow 0.2s;
+  }
+
+  .input-row input:focus {
+    box-shadow: 0 4px 24px rgba(0,0,0,0.22);
+  }
+
+  .input-row input::placeholder { color: #aaa; }
+
+  .btn-add {
+    padding: 0.85rem 1.3rem;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.6);
+    border-radius: 14px;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    backdrop-filter: blur(4px);
+  }
+
+  .btn-add:hover { background: rgba(255,255,255,0.35); }
+  .btn-add:active { transform: scale(0.95); }
+
+  .filters {
+    display: flex; gap: 8px; justify-content: center; margin-bottom: 1.2rem;
+  }
+
+  .filter-btn {
+    padding: 0.4rem 1.1rem;
+    border-radius: 50px;
+    border: 1.5px solid rgba(255,255,255,0.55);
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+    border-color: rgba(255,255,255,0.9);
+  }
+
+  .stats {
+    text-align: center;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .stats span { color: #fff; font-weight: 600; }
+
+  .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .task-card {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.97);
+    border-radius: 16px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.25s;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.14); }
+  .task-card.done { opacity: 0.6; }
+
+  .check-btn {
+    width: 28px; height: 28px; min-width: 28px;
+    border-radius: 50%;
+    border: 2.5px solid #ccc;
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    color: #fff;
+  }
+
+  .check-btn.checked {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: transparent;
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 1rem;
+    color: #333;
+    word-break: break-word;
+    transition: color 0.2s;
+  }
+
+  .task-card.done .task-text {
+    text-decoration: line-through;
+    color: #aaa;
+  }
+
+  .task-meta {
+    font-size: 0.72rem;
+    color: #bbb;
+    margin-top: 2px;
+  }
+
+  .del-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #ddd;
+    font-size: 1.1rem;
+    padding: 4px;
+    border-radius: 8px;
+    transition: color 0.18s, background 0.18s;
+    line-height: 1;
+  }
+
+  .del-btn:hover { color: #e53e3e; background: #fff0f0; }
+
+  .empty {
+    text-align: center;
+    padding: 2.5rem 0;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.95rem;
+  }
+
+  .clear-btn {
+    display: block; margin: 1.4rem auto 0;
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    color: rgba(255,255,255,0.7);
+    padding: 0.5rem 1.4rem;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .clear-btn:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>✅ My Tasks</h1>
+  <p class="subtitle">Stay on top of what matters</p>
+
+  <div class="input-row">
+    <input id="taskInput" type="text" placeholder="Add a new task..." maxlength="120" />
+    <button class="btn-add" id="addBtn" title="Add task">+</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="active">Active</button>
+    <button class="filter-btn" data-filter="done">Done</button>
+  </div>
+
+  <p class="stats" id="stats"></p>
+
+  <div class="task-list" id="taskList"></div>
+  <div class="empty" id="emptyMsg" style="display:none">No tasks here — add one above!</div>
+
+  <button class="clear-btn" id="clearDone">Clear completed</button>
+</div>
+
+<script>
+  const STORAGE_KEY = 'mytasks_v1';
+  let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let filter = 'all';
+
+  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+
+  function fmt(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+
+  function render() {
+    const list = document.getElementById('taskList');
+    const empty = document.getElementById('emptyMsg');
+    const stats = document.getElementById('stats');
+
+    const filtered = tasks.filter(t =>
+      filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+    );
+
+    const total = tasks.length;
+    const done = tasks.filter(t => t.done).length;
+    stats.innerHTML = `<span>${done}</span> of <span>${total}</span> completed`;
+
+    list.innerHTML = '';
+
+    if (filtered.length === 0) {
+      empty.style.display = 'block';
+    } else {
+      empty.style.display = 'none';
+      filtered.forEach(t => {
+        const card = document.createElement('div');
+        card.className = 'task-card' + (t.done ? ' done' : '');
+
+        const checkBtn = document.createElement('button');
+        checkBtn.className = 'check-btn' + (t.done ? ' checked' : '');
+        checkBtn.innerHTML = t.done ? '✓' : '';
+        checkBtn.title = t.done ? 'Mark incomplete' : 'Mark complete';
+        checkBtn.onclick = () => { t.done = !t.done; save(); render(); };
+
+        const textWrap = document.createElement('div');
+        textWrap.style.flex = '1';
+
+        const textEl = document.createElement('div');
+        textEl.className = 'task-text';
+        textEl.textContent = t.text;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'task-meta';
+        metaEl.textContent = fmt(t.created);
+
+        textWrap.appendChild(textEl);
+        textWrap.appendChild(metaEl);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.innerHTML = '✕';
+        delBtn.title = 'Delete task';
+        delBtn.onclick = () => { tasks = tasks.filter(x => x.id !== t.id); save(); render(); };
+
+        card.appendChild(checkBtn);
+        card.appendChild(textWrap);
+        card.appendChild(delBtn);
+        list.appendChild(card);
+      });
+    }
+  }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.unshift({ id: Date.now(), text, done: false, created: Date.now() });
+    save(); render();
+    input.value = '';
+    input.focus();
+  }
+
+  document.getElementById('addBtn').onclick = addTask;
+  document.getElementById('taskInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      filter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    };
+  });
+
+  document.getElementById('clearDone').onclick = () => {
+    tasks = tasks.filter(t => !t.done);
+    save(); render();
+  };
+
+  render();
+</script>
+</body>
+</html>
