@@ -1,322 +1,515 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>To-Do List</title>
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Analysis — Descriptive Statistics</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    min-height: 100vh;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #f64f59 100%);
-    display: flex; justify-content: center; align-items: flex-start;
-    padding: 3rem 1rem 4rem;
-  }
+    :root {
+      --bg: #f7f9fc;
+      --surface: #ffffff;
+      --border: #dce3ec;
+      --accent: #2563eb;
+      --accent-light: #eff4ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --radius: 10px;
+      --shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
 
-  .app {
-    width: 100%; max-width: 520px;
-  }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
 
-  h1 {
-    text-align: center;
-    color: #fff;
-    font-size: 2.2rem;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    margin-bottom: 0.3rem;
-  }
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
 
-  .subtitle {
-    text-align: center;
-    color: rgba(255,255,255,0.75);
-    font-size: 0.95rem;
-    margin-bottom: 2rem;
-  }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
 
-  .input-row {
-    display: flex; gap: 10px; margin-bottom: 1.5rem;
-  }
+    /* Input area */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .input-row textarea {
+      flex: 1;
+      min-width: 180px;
+      min-height: 90px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      resize: vertical;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-row textarea:focus { border-color: var(--accent); }
+    .input-row textarea::placeholder { color: var(--muted); }
 
-  .input-row input {
-    flex: 1;
-    padding: 0.85rem 1.1rem;
-    border-radius: 14px;
-    border: none;
-    font-size: 1rem;
-    background: rgba(255,255,255,0.95);
-    color: #222;
-    outline: none;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
-    transition: box-shadow 0.2s;
-  }
+    .btn-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      justify-content: flex-start;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-ghost { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); }
 
-  .input-row input:focus {
-    box-shadow: 0 4px 24px rgba(0,0,0,0.22);
-  }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
 
-  .input-row input::placeholder { color: #aaa; }
+    /* Dataset label */
+    .label-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .label-row label { font-size: 0.9rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
+    .label-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    .label-row input:focus { border-color: var(--accent); }
 
-  .btn-add {
-    padding: 0.85rem 1.3rem;
-    background: rgba(255,255,255,0.2);
-    color: #fff;
-    border: 2px solid rgba(255,255,255,0.6);
-    border-radius: 14px;
-    font-size: 1.4rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    backdrop-filter: blur(4px);
-  }
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--accent-light);
+      border: 1px solid #c7d9f8;
+      border-radius: 8px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat-box .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+    .stat-box .value { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
 
-  .btn-add:hover { background: rgba(255,255,255,0.35); }
-  .btn-add:active { transform: scale(0.95); }
+    /* Freq table */
+    .freq-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .freq-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .freq-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    .freq-table tr:last-child td { border-bottom: none; }
+    .bar-cell { display: flex; align-items: center; gap: 8px; }
+    .mini-bar { height: 10px; background: var(--accent); border-radius: 3px; min-width: 2px; transition: width 0.3s; }
 
-  .filters {
-    display: flex; gap: 8px; justify-content: center; margin-bottom: 1.2rem;
-  }
+    /* Charts */
+    .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 560px) { .chart-row { grid-template-columns: 1fr; } }
+    .chart-wrap { position: relative; height: 240px; }
 
-  .filter-btn {
-    padding: 0.4rem 1.1rem;
-    border-radius: 50px;
-    border: 1.5px solid rgba(255,255,255,0.55);
-    background: transparent;
-    color: rgba(255,255,255,0.8);
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.18s;
-  }
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 30px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
 
-  .filter-btn.active, .filter-btn:hover {
-    background: rgba(255,255,255,0.22);
-    color: #fff;
-    border-color: rgba(255,255,255,0.9);
-  }
+    /* Error */
+    .error-msg {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: var(--red);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
 
-  .stats {
-    text-align: center;
-    color: rgba(255,255,255,0.7);
-    font-size: 0.85rem;
-    margin-bottom: 1rem;
-  }
+    /* Interpretation */
+    .interp-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #166534;
+    }
+    .interp-box strong { color: #15803d; }
 
-  .stats span { color: #fff; font-weight: 600; }
-
-  .task-list { display: flex; flex-direction: column; gap: 10px; }
-
-  .task-card {
-    display: flex; align-items: center; gap: 12px;
-    background: rgba(255,255,255,0.97);
-    border-radius: 16px;
-    padding: 1rem 1.1rem;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.1);
-    transition: transform 0.15s, box-shadow 0.15s, opacity 0.25s;
-    animation: slideIn 0.25s ease;
-  }
-
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateY(-10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .task-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.14); }
-  .task-card.done { opacity: 0.6; }
-
-  .check-btn {
-    width: 28px; height: 28px; min-width: 28px;
-    border-radius: 50%;
-    border: 2.5px solid #ccc;
-    background: transparent;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.9rem;
-    transition: all 0.2s;
-    color: #fff;
-  }
-
-  .check-btn.checked {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    border-color: transparent;
-  }
-
-  .task-text {
-    flex: 1;
-    font-size: 1rem;
-    color: #333;
-    word-break: break-word;
-    transition: color 0.2s;
-  }
-
-  .task-card.done .task-text {
-    text-decoration: line-through;
-    color: #aaa;
-  }
-
-  .task-meta {
-    font-size: 0.72rem;
-    color: #bbb;
-    margin-top: 2px;
-  }
-
-  .del-btn {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: #ddd;
-    font-size: 1.1rem;
-    padding: 4px;
-    border-radius: 8px;
-    transition: color 0.18s, background 0.18s;
-    line-height: 1;
-  }
-
-  .del-btn:hover { color: #e53e3e; background: #fff0f0; }
-
-  .empty {
-    text-align: center;
-    padding: 2.5rem 0;
-    color: rgba(255,255,255,0.6);
-    font-size: 0.95rem;
-  }
-
-  .clear-btn {
-    display: block; margin: 1.4rem auto 0;
-    background: transparent;
-    border: 1.5px solid rgba(255,255,255,0.4);
-    color: rgba(255,255,255,0.7);
-    padding: 0.5rem 1.4rem;
-    border-radius: 50px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.18s;
-  }
-
-  .clear-btn:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.8); }
-</style>
+    /* Sample datasets */
+    .samples { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sample-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sample-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+  </style>
 </head>
 <body>
-<div class="app">
-  <h1>✅ My Tasks</h1>
-  <p class="subtitle">Stay on top of what matters</p>
 
+<header>
+  <h1>📊 Data Analysis Tool</h1>
+  <p>Enter numbers to compute descriptive statistics and visualize your data</p>
+</header>
+
+<!-- Input Card -->
+<div class="card">
+  <h2>1 · Enter Your Data</h2>
+  <div class="label-row">
+    <label>Dataset name:</label>
+    <input type="text" id="datasetName" value="My Dataset" />
+  </div>
   <div class="input-row">
-    <input id="taskInput" type="text" placeholder="Add a new task..." maxlength="120" />
-    <button class="btn-add" id="addBtn" title="Add task">+</button>
+    <textarea id="dataInput" placeholder="Enter numbers separated by commas or spaces or new lines&#10;e.g. 12, 45, 7, 23, 55, 38, 19"></textarea>
+    <div class="btn-col">
+      <button class="btn-primary" onclick="analyze()">Analyze ▶</button>
+      <button class="btn-ghost" onclick="clearAll()">Clear</button>
+    </div>
   </div>
-
-  <div class="filters">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="active">Active</button>
-    <button class="filter-btn" data-filter="done">Done</button>
+  <div id="errorMsg"></div>
+  <p class="hint">Or try a sample dataset:</p>
+  <div class="samples" style="margin-top:8px">
+    <button class="sample-btn" onclick="loadSample('grades')">📚 Test Scores</button>
+    <button class="sample-btn" onclick="loadSample('temps')">🌡 Temperatures</button>
+    <button class="sample-btn" onclick="loadSample('sales')">💰 Sales Figures</button>
+    <button class="sample-btn" onclick="loadSample('ages')">👥 Ages</button>
   </div>
+</div>
 
-  <p class="stats" id="stats"></p>
+<!-- Stats Card -->
+<div class="card" id="statsCard" style="display:none">
+  <h2>2 · Summary Statistics</h2>
+  <div class="stats-grid" id="statsGrid"></div>
+</div>
 
-  <div class="task-list" id="taskList"></div>
-  <div class="empty" id="emptyMsg" style="display:none">No tasks here — add one above!</div>
+<!-- Frequency Distribution -->
+<div class="card" id="freqCard" style="display:none">
+  <h2>3 · Frequency Distribution</h2>
+  <table class="freq-table" id="freqTable"></table>
+</div>
 
-  <button class="clear-btn" id="clearDone">Clear completed</button>
+<!-- Charts -->
+<div class="card" id="chartsCard" style="display:none">
+  <h2>4 · Graphs</h2>
+  <div class="chart-row">
+    <div class="chart-wrap"><canvas id="histChart"></canvas></div>
+    <div class="chart-wrap"><canvas id="boxChart"></canvas></div>
+  </div>
+  <div class="chart-row" style="margin-top:16px">
+    <div class="chart-wrap"><canvas id="dotChart"></canvas></div>
+    <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+  </div>
+</div>
+
+<!-- Interpretation -->
+<div class="card" id="interpCard" style="display:none">
+  <h2>5 · Interpretation</h2>
+  <div class="interp-box" id="interpBox"></div>
 </div>
 
 <script>
-  const STORAGE_KEY = 'mytasks_v1';
-  let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  let filter = 'all';
+  let histInstance, boxInstance, dotInstance, pieInstance;
 
-  function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
-
-  function fmt(ts) {
-    const d = new Date(ts);
-    return d.toLocaleDateString(undefined, { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
-  }
-
-  function render() {
-    const list = document.getElementById('taskList');
-    const empty = document.getElementById('emptyMsg');
-    const stats = document.getElementById('stats');
-
-    const filtered = tasks.filter(t =>
-      filter === 'all' ? true : filter === 'done' ? t.done : !t.done
-    );
-
-    const total = tasks.length;
-    const done = tasks.filter(t => t.done).length;
-    stats.innerHTML = `<span>${done}</span> of <span>${total}</span> completed`;
-
-    list.innerHTML = '';
-
-    if (filtered.length === 0) {
-      empty.style.display = 'block';
-    } else {
-      empty.style.display = 'none';
-      filtered.forEach(t => {
-        const card = document.createElement('div');
-        card.className = 'task-card' + (t.done ? ' done' : '');
-
-        const checkBtn = document.createElement('button');
-        checkBtn.className = 'check-btn' + (t.done ? ' checked' : '');
-        checkBtn.innerHTML = t.done ? '✓' : '';
-        checkBtn.title = t.done ? 'Mark incomplete' : 'Mark complete';
-        checkBtn.onclick = () => { t.done = !t.done; save(); render(); };
-
-        const textWrap = document.createElement('div');
-        textWrap.style.flex = '1';
-
-        const textEl = document.createElement('div');
-        textEl.className = 'task-text';
-        textEl.textContent = t.text;
-
-        const metaEl = document.createElement('div');
-        metaEl.className = 'task-meta';
-        metaEl.textContent = fmt(t.created);
-
-        textWrap.appendChild(textEl);
-        textWrap.appendChild(metaEl);
-
-        const delBtn = document.createElement('button');
-        delBtn.className = 'del-btn';
-        delBtn.innerHTML = '✕';
-        delBtn.title = 'Delete task';
-        delBtn.onclick = () => { tasks = tasks.filter(x => x.id !== t.id); save(); render(); };
-
-        card.appendChild(checkBtn);
-        card.appendChild(textWrap);
-        card.appendChild(delBtn);
-        list.appendChild(card);
-      });
-    }
-  }
-
-  function addTask() {
-    const input = document.getElementById('taskInput');
-    const text = input.value.trim();
-    if (!text) return;
-    tasks.unshift({ id: Date.now(), text, done: false, created: Date.now() });
-    save(); render();
-    input.value = '';
-    input.focus();
-  }
-
-  document.getElementById('addBtn').onclick = addTask;
-  document.getElementById('taskInput').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
-
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.onclick = () => {
-      filter = btn.dataset.filter;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render();
-    };
-  });
-
-  document.getElementById('clearDone').onclick = () => {
-    tasks = tasks.filter(t => !t.done);
-    save(); render();
+  const SAMPLES = {
+    grades: { name: 'Test Scores (out of 100)', data: '45,67,72,55,88,91,63,78,84,59,70,66,82,75,90,48,73,61,80,77' },
+    temps:  { name: 'Daily Temperatures (°C)', data: '22,25,19,28,30,27,21,24,26,23,29,18,25,31,20,22,27,24,26,28' },
+    sales:  { name: 'Weekly Sales ($)', data: '1200,1850,990,2300,1750,1100,2050,1600,1400,2200,950,1700,1300,2100,1500' },
+    ages:   { name: 'Participant Ages', data: '23,34,45,28,31,56,41,29,38,52,47,26,33,44,37,30,51,42,27,35' }
   };
 
-  render();
+  function loadSample(key) {
+    const s = SAMPLES[key];
+    document.getElementById('datasetName').value = s.name;
+    document.getElementById('dataInput').value = s.data;
+    analyze();
+  }
+
+  function clearAll() {
+    document.getElementById('dataInput').value = '';
+    document.getElementById('datasetName').value = 'My Dataset';
+    document.getElementById('errorMsg').innerHTML = '';
+    ['statsCard','freqCard','chartsCard','interpCard'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+    [histInstance, boxInstance, dotInstance, pieInstance].forEach(c => c && c.destroy());
+  }
+
+  function parseData(raw) {
+    return raw.split(/[\s,;\n]+/)
+      .map(s => s.trim())
+      .filter(s => s !== '')
+      .map(s => {
+        const n = parseFloat(s);
+        if (isNaN(n)) throw new Error(`"${s}" is not a valid number`);
+        return n;
+      });
+  }
+
+  function stats(arr) {
+    const n = arr.length;
+    const sorted = [...arr].sort((a, b) => a - b);
+    const sum = arr.reduce((a, b) => a + b, 0);
+    const mean = sum / n;
+    const variance = arr.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
+    const sampleVar = n > 1 ? arr.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1) : 0;
+    const stdDev = Math.sqrt(variance);
+    const sampleStd = Math.sqrt(sampleVar);
+
+    // Median
+    const mid = Math.floor(n / 2);
+    const median = n % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+
+    // Mode
+    const freq = {};
+    arr.forEach(v => freq[v] = (freq[v] || 0) + 1);
+    const maxFreq = Math.max(...Object.values(freq));
+    const modes = Object.keys(freq).filter(k => freq[k] === maxFreq).map(Number);
+
+    // Quartiles
+    const q1 = percentile(sorted, 25);
+    const q3 = percentile(sorted, 75);
+    const iqr = q3 - q1;
+
+    // Skewness (Pearson's)
+    const skew = stdDev > 0 ? (3 * (mean - median)) / stdDev : 0;
+
+    return { n, sum, mean, median, modes, stdDev: sampleStd, variance: sampleVar,
+             min: sorted[0], max: sorted[n-1], range: sorted[n-1] - sorted[0],
+             q1, q3, iqr, skew, sorted, freq };
+  }
+
+  function percentile(sorted, p) {
+    const idx = (p / 100) * (sorted.length - 1);
+    const lo = Math.floor(idx), hi = Math.ceil(idx);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+  }
+
+  function r(n, d = 2) { return isNaN(n) ? '—' : parseFloat(n.toFixed(d)); }
+
+  function analyze() {
+    const raw = document.getElementById('dataInput').value.trim();
+    const errEl = document.getElementById('errorMsg');
+    errEl.innerHTML = '';
+
+    if (!raw) { errEl.innerHTML = '<div class="error-msg">Please enter some numbers first.</div>'; return; }
+
+    let data;
+    try { data = parseData(raw); }
+    catch (e) { errEl.innerHTML = `<div class="error-msg">⚠ Parse error: ${e.message}</div>`; return; }
+
+    if (data.length < 2) { errEl.innerHTML = '<div class="error-msg">Please enter at least 2 numbers.</div>'; return; }
+
+    const s = stats(data);
+    const name = document.getElementById('datasetName').value || 'Dataset';
+
+    renderStats(s);
+    renderFreqTable(s);
+    renderCharts(data, s, name);
+    renderInterpretation(s, name);
+
+    ['statsCard','freqCard','chartsCard','interpCard'].forEach(id => {
+      document.getElementById(id).style.display = 'block';
+    });
+
+    document.getElementById('statsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderStats(s) {
+    const items = [
+      { label: 'Count (n)', value: s.n },
+      { label: 'Sum', value: r(s.sum) },
+      { label: 'Mean', value: r(s.mean) },
+      { label: 'Median', value: r(s.median) },
+      { label: 'Mode', value: s.modes.length === s.n ? 'None' : s.modes.map(v => r(v)).join(', ') },
+      { label: 'Std Dev', value: r(s.stdDev) },
+      { label: 'Variance', value: r(s.variance) },
+      { label: 'Min', value: r(s.min) },
+      { label: 'Max', value: r(s.max) },
+      { label: 'Range', value: r(s.range) },
+      { label: 'Q1', value: r(s.q1) },
+      { label: 'Q3', value: r(s.q3) },
+      { label: 'IQR', value: r(s.iqr) },
+      { label: 'Skewness', value: r(s.skew) },
+    ];
+    document.getElementById('statsGrid').innerHTML = items.map(i =>
+      `<div class="stat-box"><div class="label">${i.label}</div><div class="value">${i.value}</div></div>`
+    ).join('');
+  }
+
+  function renderFreqTable(s) {
+    const bins = buildBins(s.sorted);
+    const maxCount = Math.max(...bins.map(b => b.count));
+    let html = `<thead><tr>
+      <th>Class Interval</th><th>Frequency</th><th>Relative Freq (%)</th><th>Bar</th>
+    </tr></thead><tbody>`;
+    bins.forEach(b => {
+      const pct = ((b.count / s.n) * 100).toFixed(1);
+      const w = Math.round((b.count / maxCount) * 120);
+      html += `<tr>
+        <td>${r(b.lower)} – ${r(b.upper)}</td>
+        <td>${b.count}</td>
+        <td>${pct}%</td>
+        <td><div class="bar-cell"><div class="mini-bar" style="width:${w}px"></div><span>${pct}%</span></div></td>
+      </tr>`;
+    });
+    html += '</tbody>';
+    document.getElementById('freqTable').innerHTML = html;
+  }
+
+  function buildBins(sorted) {
+    const n = sorted.length;
+    const k = Math.max(5, Math.min(15, Math.ceil(Math.sqrt(n))));
+    const range = sorted[n - 1] - sorted[0];
+    const width = range / k || 1;
+    const bins = [];
+    for (let i = 0; i < k; i++) {
+      bins.push({ lower: sorted[0] + i * width, upper: sorted[0] + (i + 1) * width, count: 0 });
+    }
+    sorted.forEach(v => {
+      let placed = false;
+      for (let i = 0; i < bins.length - 1; i++) {
+        if (v >= bins[i].lower && v < bins[i].upper) { bins[i].count++; placed = true; break; }
+      }
+      if (!placed) bins[bins.length - 1].count++;
+    });
+    return bins.filter(b => true);
+  }
+
+  function renderCharts(data, s, name) {
+    [histInstance, boxInstance, dotInstance, pieInstance].forEach(c => c && c.destroy());
+
+    const bins = buildBins(s.sorted);
+    const labels = bins.map(b => `${r(b.lower,1)}–${r(b.upper,1)}`);
+    const counts = bins.map(b => b.count);
+
+    // Histogram
+    histInstance = new Chart(document.getElementById('histChart'), {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Frequency', data: counts, backgroundColor: '#3b82f6aa', borderColor: '#2563eb', borderWidth: 1 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Histogram', font: { weight: 'bold' } } }, scales: { x: { ticks: { maxRotation: 45, font: { size: 10 } } } } }
+    });
+
+    // Box plot approximation (using bar chart)
+    boxInstance = new Chart(document.getElementById('boxChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Min', 'Q1', 'Median', 'Mean', 'Q3', 'Max'],
+        datasets: [{ label: name, data: [s.min, s.q1, s.median, r(s.mean), s.q3, s.max],
+          backgroundColor: ['#fbbf24','#3b82f6','#10b981','#f97316','#3b82f6','#fbbf24'],
+          borderRadius: 4 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Five-Number Summary', font: { weight: 'bold' } }, legend: { display: false } } }
+    });
+
+    // Dot / scatter plot of raw data
+    dotInstance = new Chart(document.getElementById('dotChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: name,
+          data: data.map((v, i) => ({ x: i + 1, y: v })),
+          backgroundColor: '#2563eb99',
+          pointRadius: 5
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Data Point Plot', font: { weight: 'bold' } } }, scales: { x: { title: { display: true, text: 'Index' } }, y: { title: { display: true, text: 'Value' } } } }
+    });
+
+    // Pie: below mean vs above mean
+    const belowMean = data.filter(v => v < s.mean).length;
+    const aboveMean = data.length - belowMean;
+    pieInstance = new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: {
+        labels: [`Below Mean (${r(s.mean)})`, `Above/Equal Mean`],
+        datasets: [{ data: [belowMean, aboveMean], backgroundColor: ['#f97316bb','#2563ebbb'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { title: { display: true, text: 'Distribution Around Mean', font: { weight: 'bold' } } } }
+    });
+  }
+
+  function renderInterpretation(s, name) {
+    const skewLabel = s.skew > 0.5 ? 'positively skewed (right tail)' : s.skew < -0.5 ? 'negatively skewed (left tail)' : 'approximately symmetric';
+    const spreadLabel = s.stdDev / Math.abs(s.mean) * 100;
+    const cv = r(spreadLabel, 1);
+
+    const html = `
+      The dataset <strong>${name}</strong> contains <strong>${s.n} values</strong> ranging from <strong>${r(s.min)}</strong> to <strong>${r(s.max)}</strong> (range = ${r(s.range)}).<br><br>
+      <strong>Central tendency:</strong> The mean is <strong>${r(s.mean)}</strong>, the median is <strong>${r(s.median)}</strong>, and the mode is <strong>${s.modes.length === s.n ? 'none (all values appear once)' : s.modes.map(v => r(v)).join(', ')}</strong>.
+      ${Math.abs(s.mean - s.median) < 0.05 * s.range ? 'The mean and median are close, indicating a balanced distribution.' : s.mean > s.median ? 'The mean is higher than the median, suggesting a few large values pull the average up.' : 'The mean is lower than the median, suggesting a few small values pull the average down.'}<br><br>
+      <strong>Spread:</strong> The standard deviation is <strong>${r(s.stdDev)}</strong> (variance = ${r(s.variance)}). The interquartile range (IQR) is <strong>${r(s.iqr)}</strong>, meaning the middle 50% of data spans from ${r(s.q1)} to ${r(s.q3)}. The coefficient of variation is ~${cv}%.<br><br>
+      <strong>Shape:</strong> The distribution is <strong>${skewLabel}</strong> (skewness = ${r(s.skew, 3)}).
+    `;
+    document.getElementById('interpBox').innerHTML = html;
+  }
 </script>
 </body>
 </html>
